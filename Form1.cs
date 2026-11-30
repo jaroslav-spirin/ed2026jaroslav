@@ -14,11 +14,15 @@ namespace ed2026jaroslav
     public partial class Form1 : Form
     {
         int index = 0;
+        SqlConnection povezi()
+        {
+            string cs = "Data Source=DESKTOP-A6MV7AL\\SQLEXPRESS;Initial Catalog=ed2026b;Integrated Security=True";
+            return new SqlConnection(cs);
+        }
         void prikazi()
         {
             DataTable podaci = new DataTable();
-            string cs = "Data Source=DESKTOP-A6MV7AL\\SQLEXPRESS;Initial Catalog=ed2026b;Integrated Security=True";
-            SqlConnection veza = new SqlConnection(cs);
+            SqlConnection veza = povezi();
             SqlDataAdapter adapter = new SqlDataAdapter("select * from ucenik", veza);
             adapter.Fill(podaci);
             if(index >= podaci.Rows.Count) index = podaci.Rows.Count - 1;
@@ -71,25 +75,33 @@ namespace ed2026jaroslav
 
         private void buttonobrisi_Click(object sender, EventArgs e)
         {
-            string cs = "Data Source=DESKTOP-A6MV7AL\\SQLEXPRESS;Initial Catalog=ed2026b;Integrated Security=True";
-            SqlConnection veza = new SqlConnection(cs);
-            SqlDataAdapter adapter = new SqlDataAdapter($"delete from ucenik where id={textBox1.Text}", veza);
+            SqlConnection veza = povezi();
+            SqlCommand komanda = new SqlCommand($"delete from ucenik where id={textBox1.Text}", veza);
+            veza.Open();
+            komanda.ExecuteNonQuery();
+            veza.Close();
+            index--;
             prikazi();
         }
 
         private void buttonpromeni_Click(object sender, EventArgs e)
         {
-            string cs = "Data Source=DESKTOP-A6MV7AL\\SQLEXPRESS;Initial Catalog=ed2026b;Integrated Security=True";
-            SqlConnection veza = new SqlConnection(cs);
-            SqlDataAdapter adapter = new SqlDataAdapter($"update ucenik set ime='{textBox2.Text}',prezime='{textBox3.Text}',jmbg='{textBox4.Text}',email='{textBox5.Text}',pass='{textBox6.Text}',adresa='{textBox7.Text}',uloga={textBox8.Text} where id={textBox1.Text}", veza);
+            SqlConnection veza = povezi();
+            SqlCommand komanda = new SqlCommand($"update ucenik set ime='{textBox2.Text}',prezime='{textBox3.Text}',jmbg='{textBox4.Text}',email='{textBox5.Text}',pass='{textBox6.Text}',adresa='{textBox7.Text}',uloga={textBox8.Text} where id={textBox1.Text}", veza);
+            veza.Open();
+            komanda.ExecuteNonQuery();
+            veza.Close();
             prikazi();
         }
 
         private void buttondodaj_Click(object sender, EventArgs e)
         {
-            string cs = "Data Source=DESKTOP-A6MV7AL\\SQLEXPRESS;Initial Catalog=ed2026b;Integrated Security=True";
-            SqlConnection veza = new SqlConnection(cs);
-            SqlDataAdapter adapter = new SqlDataAdapter($"insert into ucenik(ime,prezime,jmbg,email,pass,adresa,uloga) values('{textBox2.Text}','{textBox3.Text}','{textBox4.Text}','{textBox5.Text}','{textBox6.Text}','{textBox7.Text}',{textBox8.Text})", veza);
+            SqlConnection veza = povezi();
+            SqlCommand komanda = new SqlCommand($"insert into ucenik(ime,prezime,jmbg,email,pass,adresa,uloga) values('{textBox2.Text}','{textBox3.Text}','{textBox4.Text}','{textBox5.Text}','{textBox6.Text}','{textBox7.Text}',{textBox8.Text})", veza);
+            veza.Open();
+            komanda.ExecuteNonQuery();
+            veza.Close();
+            index =int.MaxValue;
             prikazi();
         }
     }
